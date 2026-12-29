@@ -40,6 +40,10 @@ export class CreateProjectDto {
   image?: string;
 
   @IsOptional()
+  @IsString()
+  galleryOrder?: string;
+
+  @IsOptional()
   tags?: string | string[];
 
   // For toggle active

@@ -8,15 +8,25 @@ import {
   Patch,
   Post,
   Query,
-  UploadedFile,
+  UploadedFiles,
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
-import { FileInterceptor } from '@nestjs/platform-express';
+import { FileFieldsInterceptor } from '@nestjs/platform-express';
 import { CreateProjectDto } from './dto/create-project.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
 import { ProjectsService } from './projects.service';
 import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
+
+type ProjectFiles = {
+  file?: Express.Multer.File[];
+  gallery?: Express.Multer.File[];
+};
+
+const ProjectUploads = FileFieldsInterceptor([
+  { name: 'file', maxCount: 1 },
+  { name: 'gallery', maxCount: 12 },
+]);
 
 @Controller('projects')
 export class ProjectsController {
@@ -24,12 +34,16 @@ export class ProjectsController {
 
   @Post()
   @UseGuards(JwtAuthGuard)
-  @UseInterceptors(FileInterceptor('file'))
+  @UseInterceptors(ProjectUploads)
   create(
     @Body() createProjectDto: CreateProjectDto,
-    @UploadedFile() file: Express.Multer.File,
+    @UploadedFiles() files?: ProjectFiles,
   ) {
-    return this.projectsService.create(createProjectDto, file);
+    return this.projectsService.create(
+      createProjectDto,
+      files?.file?.[0],
+      files?.gallery,
+    );
   }
 
   @Get()
@@ -44,13 +58,19 @@ export class ProjectsController {
   }
 
   @Patch(':id')
-  @UseInterceptors(FileInterceptor('file'))
+  @UseGuards(JwtAuthGuard)
+  @UseInterceptors(ProjectUploads)
   update(
     @Param('id') id: string,
     @Body() updateProjectDto: UpdateProjectDto,
-    @UploadedFile() file?: Express.Multer.File,
+    @UploadedFiles() files?: ProjectFiles,
   ) {
-    return this.projectsService.update(id, updateProjectDto, file);
+    return this.projectsService.update(
+      id,
+      updateProjectDto,
+      files?.file?.[0],
+      files?.gallery,
+    );
   }
 
   @Delete(':id')

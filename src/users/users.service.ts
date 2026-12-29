@@ -36,7 +36,7 @@ export class UsersService implements OnModuleInit {
         email: 'admin@portfolio.com',
         password: hashedPassword,
         role: 'admin',
-        phone: '+972 59-414-9540',
+        phone: '+970 59-414-9541',
         bio: 'Team Manager',
         socialLinks: {
           x: '',

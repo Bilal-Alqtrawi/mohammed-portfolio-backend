@@ -24,6 +24,9 @@ export class Project {
   @Prop({ required: true })
   image!: string;
 
+  @Prop({ type: [String], default: [] })
+  gallery!: string[];
+
   @Prop({ required: true, enum: ProjectCategory, type: String })
   category!: ProjectCategory;
 
